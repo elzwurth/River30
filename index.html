@@ -89,7 +89,8 @@ i:{name:'Row intervals',m:4500,note:'Row 4 minutes easy. Then 8 times: 250 m har
 s:{name:'Steady row or run',m:5000,note:'20 minutes steady, first 3 to 5 easy. Run instead if it is 50° or warmer.'},
 r:{name:'Rest day',m:0,note:'Recover. A walk or play with the family is a bonus.'}};
 const kind=d=>({1:'a',2:'i',4:'b',6:'s'}[d.getDay()]||'r');
-const planFor=day=>{const p=PLAN[kind(new Date(day+'T12:00'))];return S.travel?.[day]?{name:'Travel workout',m:p.m||2000,note:'No rower or weights needed. 20 minutes. A 20-minute run or brisk walk counts too.',moves:T}:p};
+const kindOf=day=>S.moved?.[day]||kind(new Date(day+'T12:00'));
+const planFor=day=>{const p=PLAN[kindOf(day)];return S.travel?.[day]?{name:'Travel workout',m:p.m||2000,note:'No rower or weights needed. 20 minutes. A 20-minute run or brisk walk counts too.',moves:T}:p};
 const LINES=['Twenty minutes done. That counts.','Busy week, and you still showed up.',"You're not starting over. You're coming back.",'Sit tall. Legs first.','Missed one? Move it and keep going.','Small sessions add up to a long river.'];
 
 const meters=()=>DATES.reduce((t,d)=>t+(S.w[d]?.m||0),0);
@@ -106,6 +107,7 @@ const trees=[[40,560],[62,540],[310,500],[332,525],[35,430],[318,380],[300,300],
 dots=STOPS.map((s,i)=>{const[x,y]=pt(i),done=p>=i/(n-1)-1e-9,left=x<180,w=s.length*6.8+18,bx=left?x-23-w:x+23;return `<circle cx="${x}" cy="${y}" r="18" fill="${done?'#ffb02e':'#fff'}" stroke="#062f3f" stroke-width="3"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="17">${PICS[i]}</text><rect x="${bx}" y="${y-13}" width="${w}" height="26" rx="13" fill="${done?'#062f3f':'#ffffffe6'}"/><text x="${bx+w/2}" y="${y+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="${done?'#fff':'#062f3f'}">${s}</text>`}).join('');
 return {svg:`<svg viewBox="0 0 360 640" role="img" aria-label="River map"><rect width="360" height="640" fill="#bfe3c6"/>${trees}<path d="${d}" fill="none" stroke="#e9dcb5" stroke-width="34" stroke-linecap="round"/><path id="rv" d="${d}" fill="none" stroke="#1297b5" stroke-width="24" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff8" stroke-width="2" stroke-dasharray="6 14"/>${dots}<g id="boat"><path d="M-18 -16H18L11 -6H-11Z" fill="#062f3f" stroke="#fff" stroke-width="2"/><path d="M0 -18V-38L14 -22Z" fill="#ffb02e" stroke="#062f3f"/></g></svg>`,p}}
 let tab='today',sel=null,note='';
+const KINDS={plan:'Planned workout',run:'Run',row:'Row',walk:'Walk',other:'Something else'},miles=k=>k==='run'||k==='walk';
 const ICON={today:'<path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',river:'<path d="M3 8c3-3 6 3 9 0s6-3 9 0M3 15c3-3 6 3 9 0s6-3 9 0"/>',progress:'<path d="M5 21V11M12 21V4M19 21v-7"/>'};
 const boatArt=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-22 0H22L13 12H-13Z" fill="#fff"/><path d="M1 -3V-30L18 -9Z" fill="#ffb02e"/><path d="M-1 -32V0" stroke="#fff" stroke-width="3"/></g>`;
 const scene=p=>`<svg viewBox="0 0 360 230" aria-hidden="true"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#062f3f"/><stop offset="1" stop-color="#0a84a5"/></linearGradient></defs><rect width="360" height="230" fill="url(#sky)"/><circle cx="305" cy="128" r="22" fill="#ffd27a"/><path d="M0 155Q60 105 130 140T260 128T360 138V230H0Z" fill="#0d5c63"/><path d="M0 172Q90 138 180 165T360 158V230H0Z" fill="#0a4650"/><path d="M0 187Q45 178 90 187T180 187T270 187T360 187V230H0Z" fill="#1297b5"/><path d="M20 210q15-6 30 0M250 216q15-6 30 0" stroke="#fff6" stroke-width="3" fill="none" stroke-linecap="round"/>${boatArt(40+280*p,188)}</svg>`;
@@ -129,22 +131,25 @@ if(tab==='today'){
  const yd=add(now(),-1),yk=iso(yd);
  if(S.dry[yk]===undefined&&(yk>=DATES[0]&&yk<=DATES[DAYS-1]||Object.keys(S.dry).length))h+=`<div class="card" style="border:2px dashed var(--sun)"><b>Quick catch-up</b><p class="mute">You didn't answer for yesterday, ${yd.toDateString().slice(0,10)}. Were you alcohol-free?</p><div class="row"><button id="yy">Yes</button><button id="yn">No</button></div></div>`;
  if(S.why)h+=`<div class="card"><span class="mute">Your why</span><br><b>${esc(S.why)}</b></div>`;
- h+=`<div class="week"><button class="ar" data-d="${DATES[Math.max(0,(wk-1)*7)]}" aria-label="Previous week">‹</button>${wd.map(d=>{const x=new Date(d+'T12:00');return `<button data-d="${d}" class="${d===day?'sel':''} ${S.w[d]?'dn':kind(x)!=='r'?'pl':''}">${x.toDateString().slice(0,3)}<b>${x.getDate()}</b><i></i></button>`}).join('')}<button class="ar" data-d="${DATES[Math.min(DAYS-1,(wk+1)*7)]}" aria-label="Next week">›</button></div>
+ h+=`<div class="week"><button class="ar" data-d="${DATES[Math.max(0,(wk-1)*7)]}" aria-label="Previous week">‹</button>${wd.map(d=>{const x=new Date(d+'T12:00');return `<button data-d="${d}" class="${d===day?'sel':''} ${S.w[d]?'dn':kindOf(d)!=='r'?'pl':''}">${x.toDateString().slice(0,3)}<b>${x.getDate()}</b><i></i></button>`}).join('')}<button class="ar" data-d="${DATES[Math.min(DAYS-1,(wk+1)*7)]}" aria-label="Next week">›</button></div>
  <div class="card"><span class="tag">${p.m?(p.moves?(travel?'ABOUT 20 MIN · NO EQUIPMENT':'ABOUT 20 MIN · STRENGTH'):'20 MIN · CARDIO'):'RECOVERY'}</span><h2>${p.name}</h2><p>${p.note}</p>`;
  if(p.moves)h+=`<p class="mute">Do the list twice. Tap a circle after each round, or a name to see how.</p>`+p.moves.map(x=>`<div class="ex"><details><summary>${x}<small>${REPS[x]}${/^\d+$/.test(REPS[x])?' reps':''}</small></summary><p class="mute">${MOVES[x]}</p></details>${[1,2].map(n=>`<button class="ck${(chk[x]||0)>=n?' on':''}" data-x="${x}" data-n="${n}" aria-label="${x} round ${n}">${(chk[x]||0)>=n?'✓':n}</button>`).join('')}</div>`).join('');
+ const wkDays=wd.filter(d=>d!==day&&!S.w[d]);
+ if(!done&&kindOf(day)!=='r'&&wkDays.length)h+=`<label class="mute" for="mv" style="display:block;margin-top:12px">Something came up? Move it to another day this week</label><select id="mv" style="width:100%;font:inherit;padding:13px;border:0;border-radius:14px;background:var(--soft);color:var(--ink)"><option value="">Keep it here</option>${wkDays.map(d=>`<option value="${d}">${new Date(d+'T12:00').toDateString().slice(0,10)}${kindOf(d)!=='r'?' (swaps with '+PLAN[kindOf(d)].name+')':''}</option>`).join('')}</select>`;
  h+=`<button id="trv" class="${travel?'go':''}" style="width:100%;margin-top:10px">✈️ ${travel?'Travel mode on':'Traveling this day?'}</button></div>
- <div class="card"><h2>${done?'Logged ✓':'Log workout'}</h2>`;
+ <div class="card"><h2>${done?'Logged ✓'+(done.k&&done.k!=='plan'?' · '+KINDS[done.k]:''):'Log workout'}</h2>`;
  if(day>t)h+=`<p class="mute">You can log this on or after its date.</p>`;
- else h+=`<label class="mute" for="m">${travel?'River credit in meters':'Meters (rowed or run)'}</label><input id="m" inputmode="numeric" value="${done?done.m:(p.m||2000)}">
+ else h+=`<label class="mute" for="kd">What did you do?</label><select id="kd">${Object.entries(KINDS).map(([k,l])=>`<option value="${k}"${(done?.k||'plan')===k?' selected':''}>${k==='plan'?(p.m?p.name:'Recovery or other'):l}</option>`).join('')}</select>
+ <label class="mute" for="m" id="ml">${miles(done?.k)?'Miles':'Meters for the river'}</label><input id="m" inputmode="decimal" value="${done?(miles(done.k)?+(done.m/1609.34).toFixed(2):done.m):(p.m||2000)}">
  <div class="row"><button class="go" id="log">${done?'Update':'Complete'}</button><button id="bad">10-min version</button></div>
- <p class="mute">A 3-mile run is about 4,800 m.</p>${done?'<button id="undo">Remove this log</button>':''}`;
+ <p class="mute">Any workout on any day counts. Runs and walks move your boat too.</p>${done?'<button id="undo">Remove this log</button>':''}`;
  h+=`</div><div class="card"><h2>Alcohol-free today?</h2><div class="row"><button class="${S.dry[t]===true?'go':''}" id="yes">Yes, dry 💧</button><button class="${S.dry[t]===false?'go':''}" id="no">I had a drink</button></div></div>`;
 }
 if(tab==='river'){const r=river();
  h+=`<div class="top"><h1>Soundtrack River</h1></div><div class="mute">${m.toLocaleString()} of ${GOAL.toLocaleString()} m. Map is not to scale.</div>${m>=GOAL?'<div class="card"><b>You reached Headliner Stage!</b></div>':''}<div class="card map">${r.svg}</div>`;}
 if(tab==='progress'){
  const f=s=>s?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'';
- h+=`<div class="top"><h1>Progress</h1></div><div class="card"><h2>Your 30 days</h2><div class="cal">${['M','T','W','T','F','S','S'].map(x=>'<span class="mute">'+x+'</span>').join('')}${DATES.map(d=>{const x=new Date(d+'T12:00');return `<button data-d="${d}" class="${S.w[d]?'done':kind(x)!=='r'?'plan':''} ${S.dry[d]?'dryd':''}" aria-label="${d}">${x.getDate()}</button>`}).join('')}</div><p class="mute">Outlined: planned. Filled: done. Gold dot: dry. Tap a day to open it.</p></div>
+ h+=`<div class="top"><h1>Progress</h1></div><div class="card"><h2>Your 30 days</h2><div class="cal">${['M','T','W','T','F','S','S'].map(x=>'<span class="mute">'+x+'</span>').join('')}${DATES.map(d=>{const x=new Date(d+'T12:00');return `<button data-d="${d}" class="${S.w[d]?'done':kindOf(d)!=='r'?'plan':''} ${S.dry[d]?'dryd':''}" aria-label="${d}">${x.getDate()}</button>`}).join('')}</div><p class="mute">Outlined: planned. Filled: done. Gold dot: dry. Tap a day to open it.</p></div>
  <div class="card"><h2>Badges</h2><div class="badges">${badges().map(([n,d,g])=>`<div class="badge${g?' got':''}"><em>${{'First stroke':'🚣','Full week':'📅','Dry week':'💧','Halfway':'⛵','Boss beaten':'⚔️','Road warrior':'✈️','Dry 30':'🏆','Headliner Stage':'🏁'}[n]}</em><b>${n}</b><br><span class="mute">${d}</span></div>`).join('')}</div></div>
  <div class="card"><h2>Boss battle: 2,000 m</h2><p class="mute">Try it on Fri Jan 15, then beat it on Sat Jan 30.</p>
  <label class="mute" for="t1">First time (m:ss)</label><input id="t1" placeholder="7:45" value="${f(S.tests.t1)}"><label class="mute" for="t2">Rematch (m:ss)</label><input id="t2" value="${f(S.tests.t2)}"><button class="go" id="st">Save times</button>
@@ -156,9 +161,11 @@ app.innerHTML=h;
 nav.innerHTML=[['today','Today'],['river','River'],['progress','Progress']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}</button>`).join('');
 if(tab==='river'){const path=document.getElementById('rv'),pos=path.getPointAtLength(path.getTotalLength()*river().p);document.getElementById('boat').setAttribute('transform',`translate(${pos.x} ${pos.y})`)}
 const on=(id,fn)=>{const e=document.getElementById(id);if(e)e.onclick=fn};
-const num=()=>Math.max(0,Math.min(30000,parseInt(document.getElementById('m').value.replace(/\D/g,''))||0));
-const logit=v=>{const a=reached();S.w[day]={m:v};const b=reached();note=b>a?'You made it to '+STOPS[b]+'!':LINES[Object.keys(S.w).length%LINES.length];save();scrollTo(0,0);if(b>a||!done)party()};
-on('trv',()=>{S.travel=S.travel||{};S.travel[day]=!travel;sel=day;save()});on('log',()=>logit(num()));on('bad',()=>logit(2300));on('undo',()=>{delete S.w[day];note='';save()});
+const num=()=>{const v=parseFloat(document.getElementById('m').value.replace(/,/g,''))||0;return Math.round(Math.max(0,Math.min(30000,miles(document.getElementById('kd').value)?v*1609.34:v)))};
+const kd=document.getElementById('kd');if(kd)kd.onchange=()=>{const k=kd.value;document.getElementById('ml').textContent=miles(k)?'Miles':'Meters for the river';document.getElementById('m').value={run:3,walk:1,row:5000,other:2000,plan:p.m||2000}[k]};
+const logit=(v,k)=>{const a=reached();S.w[day]={m:v,k};const b=reached();note=b>a?'You made it to '+STOPS[b]+'!':LINES[Object.keys(S.w).length%LINES.length];save();scrollTo(0,0);if(b>a||!done)party()};
+on('trv',()=>{S.travel=S.travel||{};S.travel[day]=!travel;sel=day;save()});const mv=document.getElementById('mv');if(mv)mv.onchange=()=>{const to=mv.value;if(!to)return;const a=kindOf(day),b=kindOf(to);S.moved=S.moved||{};S.moved[day]=b;S.moved[to]=a;sel=to;note='Moved to '+new Date(to+'T12:00').toDateString().slice(0,10)+'.';save();scrollTo(0,0)};
+on('log',()=>logit(num(),document.getElementById('kd').value));on('bad',()=>logit(2300,'plan'));on('undo',()=>{delete S.w[day];note='';save()});
 const setDry=(d,v)=>{S.dry[d]=v;note=v?'Another dry day. The boat noticed.':'Logged. Your total stays. Start again today.';save();scrollTo(0,0)};
 on('yes',()=>setDry(t,true));on('no',()=>setDry(t,false));on('yy',()=>setDry(iso(add(now(),-1)),true));on('yn',()=>setDry(iso(add(now(),-1)),false));
 const sec=v=>{const x=/^(\d{1,2}):([0-5]\d)$/.exec(v.trim());return x?+x[1]*60+ +x[2]:0};
