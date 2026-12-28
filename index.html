@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>River 30</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="River 30">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0f4c5c">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#f2f4f7;--card:#fff;--ink:#0d1b22;--mute:#6b7b85;--river:#0a84a5;--deep:#062f3f;--sun:#ffb02e;--line:#e6eaee;--soft:#eef6f8;--shadow:0 6px 20px #0d1b2212;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#05080a;--card:#121a1f;--ink:#f1f6f8;--mute:#8fa0a9;--river:#2fc0de;--line:#222d34;--soft:#17262d;--shadow:none;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 ui-rounded,-apple-system,system-ui,sans-serif;padding-bottom:calc(96px + env(safe-area-inset-bottom));-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+main{max-width:520px;margin:auto;padding:0 16px}
+h1{font-size:32px;margin:0;letter-spacing:-.5px}h2{font-size:20px;margin:0 0 10px}
+.top{padding:calc(env(safe-area-inset-top) + 18px) 2px 4px}
+.card{background:var(--card);border-radius:22px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+.mute{color:var(--mute);font-size:14px}
+button,input{font:inherit;color:var(--ink);border:0;border-radius:14px}
+button{font-weight:700;background:var(--soft);padding:13px 14px}button:active{transform:scale(.97)}
+button.go{background:linear-gradient(135deg,#0a84a5,#0666a0);color:#fff}
+input,textarea{width:100%;background:var(--soft);padding:13px;margin:4px 0 10px;border:0;border-radius:14px}textarea{font:inherit;color:var(--ink)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.hero{position:relative;overflow:hidden;color:#fff;padding:0;background:var(--deep)}
+.hero svg{display:block;width:100%}
+.hero .txt{position:absolute;inset:18px 20px auto}.hero .txt b{font-size:30px;display:block;line-height:1.15}.hero .txt span{opacity:.85;font-size:14px}
+.bar{height:10px;border-radius:5px;background:#ffffff38;margin:10px 0 6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sun);border-radius:5px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stats div{background:var(--card);border-radius:18px;padding:12px 4px;text-align:center;box-shadow:var(--shadow)}.stats b{display:block;font-size:26px}.stats span{font-size:12px;color:var(--mute)}
+.week{display:flex;align-items:center;gap:4px;margin:14px 0}.week button{flex:1;padding:8px 0;background:transparent;font-size:12px;color:var(--mute);min-width:0}.week button b{display:block;font-size:17px;color:var(--ink)}.week button.sel{background:var(--ink);color:var(--bg)}.week button.sel b{color:var(--bg)}.week button i{display:block;width:6px;height:6px;border-radius:3px;margin:3px auto 0;background:transparent}.week button.pl i{background:var(--mute)}.week button.dn i{background:var(--sun)}.week .ar{flex:0 0 26px;font-size:20px}
+.tag{display:inline-block;background:var(--soft);color:var(--river);border-radius:20px;padding:4px 11px;font-size:12px;font-weight:700;margin-bottom:8px}
+.ex{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:11px 0}.ex details{flex:1;min-width:0}.ex summary{list-style:none;font-weight:700}.ex summary::-webkit-details-marker{display:none}.ex small{display:block;color:var(--mute);font-weight:500}
+.ck{width:38px;height:38px;padding:0;border-radius:50%;background:var(--soft);color:var(--mute);font-size:14px;flex:0 0 38px}.ck.on{background:var(--sun);color:#3a2500}
+nav{position:fixed;left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:492px;margin:auto;display:flex;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:26px;padding:6px;box-shadow:0 8px 30px #0003;z-index:3}
+nav button{flex:1;background:transparent;color:var(--mute);font-size:11px;padding:7px}nav button.on{color:var(--river);background:var(--soft);border-radius:20px}nav svg{width:24px;height:24px;display:block;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.map{padding:0;overflow:hidden}.map svg{display:block;width:100%}
+details.plain summary{font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:13px}.cal button{padding:0;height:42px;border-radius:12px;font-weight:600;border:2px solid transparent}.cal .done{background:var(--river);color:#fff}.cal .plan{border-color:var(--river)}.cal .dryd{box-shadow:inset 0 -5px 0 var(--sun)}
+.badges{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;text-align:center}.badge{background:var(--soft);border-radius:18px;padding:14px 8px;opacity:.5}.badge em{display:block;font-style:normal;font-size:30px;filter:grayscale(1)}.badge.got{opacity:1;box-shadow:inset 0 0 0 2px var(--sun)}.badge.got em{filter:none}
+#party{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}#party i{position:absolute;top:-12px;width:9px;height:14px;animation:fall 1.8s ease-in forwards}@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){#party{display:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav><div id="party"></div>
+<script>
+const START=new Date(2027,0,4),DAYS=30,GOAL=50000,KEY='river30';
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const qs=new URLSearchParams(location.search).get('today');
+const now=()=>qs?new Date(qs+'T12:00'):new Date();
+let S={w:{},dry:{},waist:{},tests:{},why:''};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Could not save on this phone.')}render()};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DATES=[...Array(DAYS)].map((_,i)=>iso(add(START,i)));
+
+const MOVES={
+'Goblet squat':'Hold weight at your chest, sit down and back, stand up.',
+'Push-up':'Lower your chest to the floor and push back up.',
+'Bent-over row':'Lean forward with a flat back and pull the weights to your ribs.',
+'Reverse lunge':'Step one foot back, lower that knee toward the floor, step back up.',
+'Overhead press':'Push the weights from your shoulders straight up.',
+'Sit-up':'Lie on your back with knees bent and sit up.',
+'Plank':'Hold yourself on forearms and toes, body straight.',
+'Split squat':'One foot ahead of the other, dip straight down.',
+'Floor press':'Lie on your back and push the weights up from your chest.',
+'Single-leg deadlift':'Stand on one leg, tip forward with a flat back, stand up.',
+'Squat to press':'Squat, then push the weights overhead as you stand.',
+'One-arm row':'Brace a hand on a sturdy chair, keep your back flat, pull the weight to your ribs.',
+'Dead bug':'On your back, arms up and knees bent, slowly lower the opposite arm and leg.',
+'Side plank':'On your side, hold your hips up on one forearm.',
+'Air squat':'Sit down and back with no weight, then stand up.',
+'Glute bridge':'Lie on your back, knees bent, and lift your hips.',
+'Mountain climber':'From the top of a push-up, drive your knees toward your chest one at a time.'};
+const T=['Air squat','Push-up','Reverse lunge','Glute bridge','Sit-up','Split squat','Plank','Mountain climber','Dead bug','Side plank'];
+const A=['Goblet squat','Push-up','Bent-over row','Reverse lunge','Overhead press','Sit-up','Plank'];
+const B=['Split squat','Floor press','Single-leg deadlift','Squat to press','One-arm row','Dead bug','Side plank'];
+const REPS={'Goblet squat':'15','Push-up':'15','Bent-over row':'15','Reverse lunge':'10 each leg','Overhead press':'12','Sit-up':'20','Plank':'40 seconds','Split squat':'10 each leg','Floor press':'15','Single-leg deadlift':'10 each leg','Squat to press':'12','One-arm row':'12 each arm','Dead bug':'10 each side','Side plank':'30 seconds each side','Air squat':'20','Glute bridge':'20','Mountain climber':'30'};
+const PLAN={
+a:{name:'Strength A',m:1300,note:'Row 6 easy minutes first as your warm-up, then the moves below.',moves:A},
+b:{name:'Strength B',m:1300,note:'Row 6 easy minutes first as your warm-up, then the moves below.',moves:B},
+i:{name:'Row intervals',m:4500,note:'Row 4 minutes easy. Then 8 times: 250 m hard, 1 minute easy.'},
+s:{name:'Steady row or run',m:5000,note:'20 minutes steady, first 3 to 5 easy. Run instead if it is 50° or warmer.'},
+r:{name:'Rest day',m:0,note:'Recover. A walk or play with the family is a bonus.'}};
+const kind=d=>({1:'a',2:'i',4:'b',6:'s'}[d.getDay()]||'r');
+const planFor=day=>{const p=PLAN[kind(new Date(day+'T12:00'))];return S.travel?.[day]?{name:'Travel workout',m:p.m||2000,note:'No rower or weights needed. 20 minutes. A 20-minute run or brisk walk counts too.',moves:T}:p};
+const LINES=['Twenty minutes done. That counts.','Busy week, and you still showed up.',"You're not starting over. You're coming back.",'Sit tall. Legs first.','Missed one? Move it and keep going.','Small sessions add up to a long river.'];
+
+const meters=()=>DATES.reduce((t,d)=>t+(S.w[d]?.m||0),0);
+function streak(){let n=0;const today=iso(now());for(let w=0;w*7<DAYS;w++){const ds=DATES.slice(w*7,w*7+7);if(ds[0]>today)break;const c=ds.filter(d=>S.w[d]).length;n+=c;if(ds[ds.length-1]<today&&c<Math.min(4,ds.length))n=0}return n}
+function dry(){let d=now(),n=0;if(S.dry[iso(d)]===undefined)d=add(d,-1);while(S.dry[iso(d)]===true){n++;d=add(d,-1)}return{cur:n,total:Object.values(S.dry).filter(Boolean).length}}
+
+const STOPS=['Tune-Up Dock','Bassline Bend','Drumroll Rapids','Vinyl Island','Echo Canyon','Banjo Bridge','Jukebox Falls','Encore Dam','Headliner Stage'];
+const PICS=['🎧','🎸','🥁','💿','🎺','🪕','🎷','🎤','🏆'];
+function river(){const p=Math.min(1,meters()/GOAL),n=STOPS.length;
+const pt=i=>[i%2?204:158,590-i*70];
+let d='M'+pt(0).join(' ');for(let i=1;i<n;i++){const a=pt(i-1),b=pt(i);d+=` C${a[0]} ${a[1]-35} ${b[0]} ${b[1]+35} ${b[0]} ${b[1]}`}
+let dots=STOPS.map((s,i)=>{const[x,y]=pt(i),done=p>=i/(n-1)-1e-9,left=x<180;return `<circle cx="${x}" cy="${y}" r="9" fill="${done?'var(--sun)':'var(--card)'}" stroke="var(--deep)" stroke-width="3"/><text x="${left?x-18:x+18}" y="${y+5}" text-anchor="${left?'end':'start'}" font-size="13" font-weight="${done?700:400}" fill="var(--ink)">${s}</text>`}).join('');
+const trees=[[40,560],[62,540],[310,500],[332,525],[35,430],[318,380],[300,300],[45,320],[60,210],[325,240],[305,110],[40,90]].map(([x,y])=>`<path d="M${x} ${y-24}L${x+13} ${y+4}H${x-13}Z" fill="#2f7d55"/><rect x="${x-2}" y="${y+4}" width="4" height="7" fill="#6b4a2f"/>`).join('');
+dots=STOPS.map((s,i)=>{const[x,y]=pt(i),done=p>=i/(n-1)-1e-9,left=x<180,w=s.length*6.8+18,bx=left?x-23-w:x+23;return `<circle cx="${x}" cy="${y}" r="18" fill="${done?'#ffb02e':'#fff'}" stroke="#062f3f" stroke-width="3"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="17">${PICS[i]}</text><rect x="${bx}" y="${y-13}" width="${w}" height="26" rx="13" fill="${done?'#062f3f':'#ffffffe6'}"/><text x="${bx+w/2}" y="${y+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="${done?'#fff':'#062f3f'}">${s}</text>`}).join('');
+return {svg:`<svg viewBox="0 0 360 640" role="img" aria-label="River map"><rect width="360" height="640" fill="#bfe3c6"/>${trees}<path d="${d}" fill="none" stroke="#e9dcb5" stroke-width="34" stroke-linecap="round"/><path id="rv" d="${d}" fill="none" stroke="#1297b5" stroke-width="24" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff8" stroke-width="2" stroke-dasharray="6 14"/>${dots}<g id="boat"><path d="M-18 -16H18L11 -6H-11Z" fill="#062f3f" stroke="#fff" stroke-width="2"/><path d="M0 -18V-38L14 -22Z" fill="#ffb02e" stroke="#062f3f"/></g></svg>`,p}}
+let tab='today',sel=null,note='';
+const ICON={today:'<path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',river:'<path d="M3 8c3-3 6 3 9 0s6-3 9 0M3 15c3-3 6 3 9 0s6-3 9 0"/>',progress:'<path d="M5 21V11M12 21V4M19 21v-7"/>'};
+const boatArt=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-22 0H22L13 12H-13Z" fill="#fff"/><path d="M1 -3V-30L18 -9Z" fill="#ffb02e"/><path d="M-1 -32V0" stroke="#fff" stroke-width="3"/></g>`;
+const scene=p=>`<svg viewBox="0 0 360 230" aria-hidden="true"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#062f3f"/><stop offset="1" stop-color="#0a84a5"/></linearGradient></defs><rect width="360" height="230" fill="url(#sky)"/><circle cx="305" cy="128" r="22" fill="#ffd27a"/><path d="M0 155Q60 105 130 140T260 128T360 138V230H0Z" fill="#0d5c63"/><path d="M0 172Q90 138 180 165T360 158V230H0Z" fill="#0a4650"/><path d="M0 187Q45 178 90 187T180 187T270 187T360 187V230H0Z" fill="#1297b5"/><path d="M20 210q15-6 30 0M250 216q15-6 30 0" stroke="#fff6" stroke-width="3" fill="none" stroke-linecap="round"/>${boatArt(40+280*p,188)}</svg>`;
+const reached=()=>Math.min(STOPS.length-1,Math.floor(Math.min(1,meters()/GOAL)*(STOPS.length-1)+1e-9));
+function party(){party_.innerHTML=[...Array(40)].map((_,i)=>`<i style="left:${Math.random()*100}%;animation-delay:${Math.random()*.5}s;background:${['#e8a33d','#3fb4c4','#0f7c8c','#d9534f'][i%4]}"></i>`).join('');setTimeout(()=>party_.innerHTML='',2600)}
+const party_=document.getElementById('party');
+function badges(){const m=meters(),d=dry(),weeks=[0,1,2,3].some(w=>DATES.slice(w*7,w*7+7).filter(x=>S.w[x]).length>=4);
+return [['First stroke','Log one workout',Object.keys(S.w).length>0],['Full week','4 workouts in a week',weeks],['Dry week','7 dry days in a row',d.cur>=7],['Halfway','25,000 m',m>=GOAL/2],['Boss beaten','Faster 2,000 m',S.tests.t1&&S.tests.t2&&S.tests.t2<S.tests.t1],['Road warrior','A travel workout',Object.keys(S.w).some(x=>S.travel?.[x])],['Dry 30','30 dry days total',d.total>=30],['Headliner Stage','50,000 m',m>=GOAL]]}
+function render(){
+const t=iso(now()),before=t<DATES[0],after=t>DATES[DAYS-1];
+const day=sel||(before?DATES[0]:after?DATES[DAYS-1]:t);
+const dd=new Date(day+'T12:00'),p=planFor(day),travel=!!S.travel?.[day],done=S.w[day],ds=dry(),m=meters();
+let h='';
+if(tab==='today'){
+ const k=reached(),nx=STOPS[k+1],need=nx?Math.ceil((k+1)*GOAL/(STOPS.length-1)-m):0;
+ const wk=Math.floor(DATES.indexOf(day)/7),wd=DATES.slice(wk*7,wk*7+7),chk=(S.chk||{})[day]||{};
+ h+=`<div class="top"><div class="mute">${before?'Starts Monday, January 4':after?'30 days complete':'Day '+(DATES.indexOf(t)+1)+' of 30'}</div><h1>River 30</h1></div>
+ <div class="card hero">${scene(Math.min(1,m/GOAL))}<div class="txt"><span>${nx?'Next landmark':'Finished'}</span><b>${nx||'Headliner Stage'}</b><div class="bar"><i style="width:${Math.min(100,m/GOAL*100)}%"></i></div><span>${nx?need.toLocaleString()+' m to go':'You made it!'}</span></div></div>
+ <div class="stats"><div><b>🔥 ${streak()}</b><span>workout streak</span></div><div><b>💧 ${ds.cur}</b><span>dry streak</span></div><div><b>⭐ ${ds.total}</b><span>dry days total</span></div></div>`;
+ if(note)h+=`<div class="card"><b>${esc(note)}</b></div>`;
+ const yd=add(now(),-1),yk=iso(yd);
+ if(S.dry[yk]===undefined&&(yk>=DATES[0]&&yk<=DATES[DAYS-1]||Object.keys(S.dry).length))h+=`<div class="card" style="border:2px dashed var(--sun)"><b>Quick catch-up</b><p class="mute">You didn't answer for yesterday, ${yd.toDateString().slice(0,10)}. Were you alcohol-free?</p><div class="row"><button id="yy">Yes</button><button id="yn">No</button></div></div>`;
+ if(S.why)h+=`<div class="card"><span class="mute">Your why</span><br><b>${esc(S.why)}</b></div>`;
+ h+=`<div class="week"><button class="ar" data-d="${DATES[Math.max(0,(wk-1)*7)]}" aria-label="Previous week">‹</button>${wd.map(d=>{const x=new Date(d+'T12:00');return `<button data-d="${d}" class="${d===day?'sel':''} ${S.w[d]?'dn':kind(x)!=='r'?'pl':''}">${x.toDateString().slice(0,3)}<b>${x.getDate()}</b><i></i></button>`}).join('')}<button class="ar" data-d="${DATES[Math.min(DAYS-1,(wk+1)*7)]}" aria-label="Next week">›</button></div>
+ <div class="card"><span class="tag">${p.m?(p.moves?(travel?'ABOUT 20 MIN · NO EQUIPMENT':'ABOUT 20 MIN · STRENGTH'):'20 MIN · CARDIO'):'RECOVERY'}</span><h2>${p.name}</h2><p>${p.note}</p>`;
+ if(p.moves)h+=`<p class="mute">Do the list twice. Tap a circle after each round, or a name to see how.</p>`+p.moves.map(x=>`<div class="ex"><details><summary>${x}<small>${REPS[x]}${/^\d+$/.test(REPS[x])?' reps':''}</small></summary><p class="mute">${MOVES[x]}</p></details>${[1,2].map(n=>`<button class="ck${(chk[x]||0)>=n?' on':''}" data-x="${x}" data-n="${n}" aria-label="${x} round ${n}">${(chk[x]||0)>=n?'✓':n}</button>`).join('')}</div>`).join('');
+ h+=`<button id="trv" class="${travel?'go':''}" style="width:100%;margin-top:10px">✈️ ${travel?'Travel mode on':'Traveling this day?'}</button></div>
+ <div class="card"><h2>${done?'Logged ✓':'Log workout'}</h2>`;
+ if(day>t)h+=`<p class="mute">You can log this on or after its date.</p>`;
+ else h+=`<label class="mute" for="m">${travel?'River credit in meters':'Meters (rowed or run)'}</label><input id="m" inputmode="numeric" value="${done?done.m:(p.m||2000)}">
+ <div class="row"><button class="go" id="log">${done?'Update':'Complete'}</button><button id="bad">10-min version</button></div>
+ <p class="mute">A 3-mile run is about 4,800 m.</p>${done?'<button id="undo">Remove this log</button>':''}`;
+ h+=`</div><div class="card"><h2>Alcohol-free today?</h2><div class="row"><button class="${S.dry[t]===true?'go':''}" id="yes">Yes, dry 💧</button><button class="${S.dry[t]===false?'go':''}" id="no">I had a drink</button></div></div>`;
+}
+if(tab==='river'){const r=river();
+ h+=`<div class="top"><h1>Soundtrack River</h1></div><div class="mute">${m.toLocaleString()} of ${GOAL.toLocaleString()} m. Map is not to scale.</div>${m>=GOAL?'<div class="card"><b>You reached Headliner Stage!</b></div>':''}<div class="card map">${r.svg}</div>`;}
+if(tab==='progress'){
+ const f=s=>s?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'';
+ h+=`<div class="top"><h1>Progress</h1></div><div class="card"><h2>Your 30 days</h2><div class="cal">${['M','T','W','T','F','S','S'].map(x=>'<span class="mute">'+x+'</span>').join('')}${DATES.map(d=>{const x=new Date(d+'T12:00');return `<button data-d="${d}" class="${S.w[d]?'done':kind(x)!=='r'?'plan':''} ${S.dry[d]?'dryd':''}" aria-label="${d}">${x.getDate()}</button>`}).join('')}</div><p class="mute">Outlined: planned. Filled: done. Gold dot: dry. Tap a day to open it.</p></div>
+ <div class="card"><h2>Badges</h2><div class="badges">${badges().map(([n,d,g])=>`<div class="badge${g?' got':''}"><em>${{'First stroke':'🚣','Full week':'📅','Dry week':'💧','Halfway':'⛵','Boss beaten':'⚔️','Road warrior':'✈️','Dry 30':'🏆','Headliner Stage':'🏁'}[n]}</em><b>${n}</b><br><span class="mute">${d}</span></div>`).join('')}</div></div>
+ <div class="card"><h2>Boss battle: 2,000 m</h2><p class="mute">Try it on Fri Jan 15, then beat it on Sat Jan 30.</p>
+ <label class="mute" for="t1">First time (m:ss)</label><input id="t1" placeholder="7:45" value="${f(S.tests.t1)}"><label class="mute" for="t2">Rematch (m:ss)</label><input id="t2" value="${f(S.tests.t2)}"><button class="go" id="st">Save times</button>
+ ${S.tests.t1&&S.tests.t2?`<p><b>${S.tests.t2<S.tests.t1?'Boss beaten by '+(S.tests.t1-S.tests.t2)+' seconds!':'Not yet. The boss will wait.'}</b></p>`:''}</div>
+ <div class="card"><h2>Why are you doing this?</h2><textarea id="why" rows="3">${esc(S.why)}</textarea><button class="go" id="sy">Save</button></div>
+ <div class="card"><h2>Backup</h2><p class="mute">Your entries live only on this phone. Copy them now and then and paste into Notes.</p><button id="cp">Copy backup</button><textarea id="bk" rows="3" placeholder="Paste a backup here"></textarea><button id="rs">Restore</button></div>`;
+}
+app.innerHTML=h;
+nav.innerHTML=[['today','Today'],['river','River'],['progress','Progress']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}</button>`).join('');
+if(tab==='river'){const path=document.getElementById('rv'),pos=path.getPointAtLength(path.getTotalLength()*river().p);document.getElementById('boat').setAttribute('transform',`translate(${pos.x} ${pos.y})`)}
+const on=(id,fn)=>{const e=document.getElementById(id);if(e)e.onclick=fn};
+const num=()=>Math.max(0,Math.min(30000,parseInt(document.getElementById('m').value.replace(/\D/g,''))||0));
+const logit=v=>{const a=reached();S.w[day]={m:v};const b=reached();note=b>a?'You made it to '+STOPS[b]+'!':LINES[Object.keys(S.w).length%LINES.length];save();scrollTo(0,0);if(b>a||!done)party()};
+on('trv',()=>{S.travel=S.travel||{};S.travel[day]=!travel;sel=day;save()});on('log',()=>logit(num()));on('bad',()=>logit(2300));on('undo',()=>{delete S.w[day];note='';save()});
+const setDry=(d,v)=>{S.dry[d]=v;note=v?'Another dry day. The boat noticed.':'Logged. Your total stays. Start again today.';save();scrollTo(0,0)};
+on('yes',()=>setDry(t,true));on('no',()=>setDry(t,false));on('yy',()=>setDry(iso(add(now(),-1)),true));on('yn',()=>setDry(iso(add(now(),-1)),false));
+const sec=v=>{const x=/^(\d{1,2}):([0-5]\d)$/.exec(v.trim());return x?+x[1]*60+ +x[2]:0};
+on('st',()=>{S.tests={t1:sec(t1.value),t2:sec(t2.value)};save()});
+on('sy',()=>{S.why=document.getElementById('why').value.trim();save();alert('Saved.')});
+on('cp',()=>navigator.clipboard.writeText(JSON.stringify(S)).then(()=>alert('Copied.'),()=>{bk.value=JSON.stringify(S);bk.select()}));
+on('rs',()=>{try{const x=JSON.parse(bk.value);if(!x.w||!x.dry)throw 0;S=Object.assign({w:{},dry:{},waist:{},tests:{},why:''},x);save()}catch(e){alert('That is not a River 30 backup.')}});
+
+}
+nav.onclick=e=>{const k=e.target.dataset.tab;if(k){tab=k;note='';render();scrollTo(0,0)}};
+
+app.onclick=e=>{const el=e.target.closest('[data-d],[data-x]');if(!el)return;const {d,x,n}=el.dataset;
+if(d){const jump=tab!=='today';sel=d;tab='today';note='';render();if(jump)scrollTo(0,0);return}
+const day=sel||(iso(now())<DATES[0]?DATES[0]:iso(now())>DATES[DAYS-1]?DATES[DAYS-1]:iso(now()));
+S.chk=S.chk||{};const c=S.chk[day]=S.chk[day]||{};c[x]=(c[x]||0)>=+n?+n-1:+n;
+const open=[...app.querySelectorAll('.ex details')].map(q=>q.open),y=scrollY;save();app.querySelectorAll('.ex details').forEach((q,i)=>q.open=open[i]);scrollTo(0,y)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
